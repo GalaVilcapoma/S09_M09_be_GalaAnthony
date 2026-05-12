@@ -1,0 +1,96 @@
+<div class="card mb-4">
+  <div class="card-body">
+    <form #form="ngForm" (ngSubmit)="submit(form)">
+
+      <div *ngIf="alertMessage" class="alert" [ngClass]="{'alert-success': alertType==='success','alert-danger': alertType==='danger'}">{{alertMessage}}</div>
+
+      <div class="mb-3">
+        <label class="form-label">Título</label>
+        <input name="title" class="form-control gamer-input" [(ngModel)]="model.title" required minlength="2" #title="ngModel">
+        <div *ngIf="title.invalid && title.touched" class="text-danger small">
+          <div *ngIf="title.errors?.['required']">El título es obligatorio.</div>
+          <div *ngIf="title.errors?.['minlength']">Mínimo 2 caracteres.</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Género</label>
+          <input name="genre" class="form-control gamer-input" [(ngModel)]="model.genre" required #genre="ngModel">
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Plataforma</label>
+          <input name="platform" class="form-control gamer-input" [(ngModel)]="model.platform" required #platform="ngModel">
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <label class="form-label">Estudio</label>
+          <input name="studio" class="form-control gamer-input" [(ngModel)]="model.studio">
+        </div>
+        <div class="col-md-4 mb-3">
+          <label class="form-label">Año</label>
+          <input name="releaseYear" type="number" class="form-control gamer-input" [(ngModel)]="model.releaseYear" min="1970" max="2100" #year="ngModel">
+          <div *ngIf="year.invalid && year.touched" class="text-danger small">Año inválido.</div>
+        </div>
+        <div class="col-md-4 mb-3">
+          <label class="form-label">Precio</label>
+          <input name="price" type="number" step="0.01" class="form-control gamer-input" [(ngModel)]="model.price" min="0" #price="ngModel">
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <label class="form-label">Stock</label>
+          <input name="stock" type="number" class="form-control gamer-input" [(ngModel)]="model.stock" min="0" #stock="ngModel">
+        </div>
+        <div class="col-md-4 mb-3">
+          <label class="form-label">Rating</label>
+          <input name="rating" type="number" step="0.1" class="form-control gamer-input" [(ngModel)]="model.rating" min="0" max="10" #rating="ngModel">
+        </div>
+        <div class="col-md-4 mb-3">
+          <label class="form-label">Imagen URL</label>
+          <input name="imageUrl" class="form-control gamer-input" [(ngModel)]="model.imageUrl">
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Descripción</label>
+        <textarea name="description" class="form-control gamer-input" [(ngModel)]="model.description"></textarea>
+      </div>
+
+      <button class="btn btn-neon" [disabled]="form.invalid">{{ editing ? 'Actualizar' : 'Registrar' }}</button>
+      <button type="button" class="btn btn-muted ms-2" (click)="reset(form)">Limpiar</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <h5 class="neon">Catálogo - GameZone</h5>
+    <div class="row">
+      <div *ngFor="let c of courses" class="col-md-4 mb-3">
+        <div class="card card-game">
+          <img *ngIf="c.imageUrl" [src]="c.imageUrl" class="card-img-top" alt="{{c.title}}">
+          <div class="card-body">
+            <h5 class="card-title">{{c.title}} <small class="text-muted">({{c.platform}})</small></h5>
+            <p class="card-text">{{c.genre}} • {{c.studio}} • {{c.releaseYear}}</p>
+            <p class="card-text small">{{c.description}}</p>
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <strong>
+                  <span class="price">${{c.price}}</span>
+                </strong>
+              </div>
+              <div>
+                <button class="btn btn-sm btn-outline-light me-1" (click)="edit(c)">Editar</button>
+                <button class="btn btn-sm btn-danger" (click)="confirmDelete(c)">Eliminar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,13 +1,14 @@
 package pe.edu.vallegrande.eduSmart.controller;
 
   import org.springframework.web.bind.annotation.*;
-  import pe.edu.vallegrande.eduSmart.model.Course;
-  import pe.edu.vallegrande.eduSmart.service.CourseService;
+    import pe.edu.vallegrande.eduSmart.model.Course;
+    import pe.edu.vallegrande.eduSmart.service.CourseService;
+    import jakarta.validation.Valid;
 
-  import java.util.List;
+    import java.util.List;
 
 @RestController
-@RequestMapping("/courses")
+@RequestMapping("/api/courses")
 @CrossOrigin("*")
 public class CourseController {
 
@@ -23,12 +24,12 @@ public class CourseController {
     }
 
     @PostMapping
-    public Course create(@RequestBody Course course) {
+    public Course create(@RequestBody @Valid Course course) {
         return service.save(course);
     }
 
     @PutMapping("/{id}")
-    public Course update(@PathVariable Integer id, @RequestBody Course course) {
+    public Course update(@PathVariable Integer id, @RequestBody @Valid Course course) {
         course.setId(id);
         return service.save(course);
     }

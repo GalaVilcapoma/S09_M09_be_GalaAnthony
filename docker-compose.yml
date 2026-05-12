@@ -1,0 +1,44 @@
+version: '3.8'
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    environment:
+      SA_PASSWORD: "NuevaClave123"
+      ACCEPT_EULA: "Y"
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssqldata:/var/opt/mssql
+    # healthcheck removed: sqlcmd not present in this image, causes false unhealthy status
+
+  db-init:
+    image: mcr.microsoft.com/mssql-tools:latest
+    depends_on:
+      - db
+    entrypoint: ["/bin/sh","-c"]
+    command: >
+      i=0; while [ $$i -lt 30 ]; do /opt/mssql-tools/bin/sqlcmd -S db -U sa -P "NuevaClave123" -Q "SELECT 1" >/dev/null 2>&1 && break; i=$$(($$i+1)); sleep 2; done; /opt/mssql-tools/bin/sqlcmd -S db -U sa -P "NuevaClave123" -Q "IF DB_ID('GameZoneDB') IS NULL BEGIN CREATE DATABASE GameZoneDB; END; USE GameZoneDB; IF OBJECT_ID('dbo.VideoGame','U') IS NULL BEGIN CREATE TABLE dbo.VideoGame (id BIGINT IDENTITY(1,1) PRIMARY KEY, title NVARCHAR(255) NOT NULL, genre NVARCHAR(100), platform NVARCHAR(100), studio NVARCHAR(150), release_year INT, price DECIMAL(10,2), stock INT, rating DECIMAL(3,1), image_url NVARCHAR(500), description NVARCHAR(MAX)); END; IF NOT EXISTS (SELECT 1 FROM dbo.VideoGame) BEGIN INSERT INTO dbo.VideoGame (title,genre,platform,studio,release_year,price,stock,rating,image_url,description) VALUES ('Halo Infinite','Shooter','Xbox','343 Industries',2021,59.99,100,8.5,'https://example.com/halo.jpg','Sci-fi epic shooter'); INSERT INTO dbo.VideoGame (title,genre,platform,studio,release_year,price,stock,rating,image_url,description) VALUES ('Elden Ring','RPG','PC','FromSoftware',2022,69.99,50,9.5,'https://example.com/elden.jpg','Open-world action RPG'); INSERT INTO dbo.VideoGame (title,genre,platform,studio,release_year,price,stock,rating,image_url,description) VALUES ('Zelda: Breath of the Wild','Adventure','Switch','Nintendo',2017,59.99,25,9.8,'https://example.com/zelda.jpg','Open-air exploration'); END;"
+
+  backend:
+    build: .
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:sqlserver://db:1433;databaseName=GameZoneDB;encrypt=false"
+      SPRING_DATASOURCE_USERNAME: "sa"
+      SPRING_DATASOURCE_PASSWORD: "NuevaClave123"
+      SERVER_PORT: 8081
+    depends_on:
+      - db
+
+  frontend:
+    image: node:18
+    working_dir: /app
+    volumes:
+      - "C:/Users/51938/Documents/Nueva carpeta/EduSmart_fe:/app"
+    ports:
+      - "4200:4200"
+    command: sh -c "npm install && npx ng serve --host 0.0.0.0 --port 4200"
+
+volumes:
+  mssqldata:
